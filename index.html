@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- MODE HORS LIGNE — aucune ressource externe requise -->
+<title>Santé Mentale – Hérault Sport</title>
+<style>
+:root {
+  --bg: #f0f4ff;
+  --white: #ffffff;
+  --primary: #4361ee;
+  --primary-light: #e8ecff;
+  --success: #2ec4b6;
+  --success-light: #d0f5f1;
+  --danger: #e63946;
+  --danger-light: #fde8ea;
+  --warning: #ff9f1c;
+  --warning-light: #fff3e0;
+  --purple: #7c3aed;
+  --purple-light: #f0e8ff;
+  --text: #1a1a2e;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --shadow: 0 4px 24px rgba(67,97,238,0.10);
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Nunito', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+}
+body::before {
+  content:''; position:fixed; top:-120px; right:-80px;
+  width:400px; height:400px; border-radius:50%;
+  background:radial-gradient(circle,rgba(67,97,238,.12),transparent 70%);
+  pointer-events:none;
+}
+body::after {
+  content:''; position:fixed; bottom:-100px; left:-60px;
+  width:350px; height:350px; border-radius:50%;
+  background:radial-gradient(circle,rgba(46,196,182,.1),transparent 70%);
+  pointer-events:none;
+}
+
+/* ── SCREENS ── */
+.screen { display:none; min-height:100vh; min-height:-webkit-fill-available; position:relative; z-index:1; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ── INTRO ── */
+#screen-intro { align-items:center; justify-content:center; padding:2rem; text-align:center; }
+.intro-emoji { font-size:5rem; margin-bottom:1rem; animation:bounce 2s ease-in-out infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+.intro-title { font-family:'Fredoka One',sans-serif; font-size:3rem; color:var(--primary); line-height:1.1; margin-bottom:.5rem; }
+.intro-sub { font-size:1.1rem; color:var(--muted); margin-bottom:2rem; font-weight:600; }
+.intro-card { background:var(--white); border-radius:var(--radius); padding:1.6rem 2rem; box-shadow:var(--shadow); max-width:500px; width:100%; margin-bottom:2rem; text-align:left; }
+.intro-card h3 { font-family:'Fredoka One',sans-serif; font-size:1.2rem; color:var(--primary); margin-bottom:1rem; }
+.intro-steps { list-style:none; }
+.intro-steps li { display:flex; align-items:flex-start; gap:.8rem; padding:.6rem 0; font-size:.95rem; font-weight:600; border-bottom:1px solid var(--border); }
+.intro-steps li:last-child { border-bottom:none; }
+.step-num { flex-shrink:0; width:28px; height:28px; border-radius:50%; background:var(--primary-light); color:var(--primary); font-family:'Fredoka One',sans-serif; font-size:.9rem; display:flex; align-items:center; justify-content:center; }
+
+/* ── HEADER ── */
+.game-header { background:var(--white); padding:1rem 1.5rem .8rem; box-shadow:0 2px 12px rgba(0,0,0,.06); position:sticky; top:0; z-index:100; }
+.header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:.7rem; }
+.header-logo { font-family:'Fredoka One',sans-serif; font-size:1rem; color:var(--primary); }
+.header-count { font-size:.8rem; font-weight:800; color:var(--muted); }
+.progress-dots { display:flex; gap:.4rem; justify-content:center; }
+.dot { width:36px; height:8px; border-radius:100px; background:var(--border); transition:all .4s; }
+.dot.done   { background:var(--success); }
+.dot.active { background:var(--primary); width:52px; }
+
+/* ── GAME BODY ── */
+.game-body { flex:1; padding:1.5rem; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+/* ── STEP CARD ── */
+.step-card { background:var(--white); border-radius:var(--radius); padding:1.8rem; margin-bottom:1.2rem; box-shadow:var(--shadow); animation:slideIn .35s ease both; }
+@keyframes slideIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.step-tag { display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--primary); background:var(--primary-light); padding:.3rem .8rem; border-radius:100px; margin-bottom:1rem; }
+.step-question { font-family:'Fredoka One',sans-serif; font-size:1.35rem; color:var(--text); line-height:1.35; margin-bottom:1.4rem; }
+
+/* ── GAP FILL ── */
+.gap-text { font-size:1.05rem; font-weight:600; line-height:2.8; color:var(--text); margin-bottom:1.4rem; }
+.gap-blank {
+  display:inline-block; min-width:110px; border-bottom:3px solid var(--primary);
+  padding:.1rem .6rem; margin:0 .2rem; background:var(--primary-light);
+  border-radius:6px 6px 0 0; text-align:center; font-weight:800; color:var(--primary);
+  cursor:pointer; transition:all .2s; vertical-align:middle;
+}
+.gap-blank.drag-over { background:#c7d2fe; border-color:#4338ca; transform:scale(1.06); }
+.gap-blank.filled  { color:var(--text); background:#dde3ff; }
+.gap-blank.correct { background:var(--success-light); border-color:var(--success); color:#0d9488; }
+.gap-blank.wrong   { background:var(--danger-light); border-color:var(--danger); color:var(--danger); animation:shake .4s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+.word-pool { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1.4rem; }
+.word-chip {
+  font-size:.95rem; font-weight:700; padding:.5rem 1.1rem;
+  border-radius:100px; background:var(--white); border:2px solid var(--primary);
+  color:var(--primary); cursor:grab; transition:all .2s;
+  user-select:none; -webkit-user-select:none;
+}
+.word-chip:active { transform:scale(.93); }
+.word-chip.dragging { opacity:.35; transform:scale(.9); }
+.word-chip.used { background:var(--border); border-color:var(--border); color:var(--muted); pointer-events:none; }
+
+/* ── MCQ ── */
+.mcq-options { display:flex; flex-direction:column; gap:.7rem; }
+.mcq-btn {
+  width:100%; text-align:left; padding:1rem 1.2rem;
+  border-radius:var(--radius-sm); border:2px solid var(--border);
+  background:var(--white); font-family:'Nunito',sans-serif;
+  font-size:1rem; font-weight:700; color:var(--text);
+  cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:.8rem;
+  touch-action:manipulation;
+}
+.mcq-btn:active { transform:scale(.98); }
+.opt-letter { flex-shrink:0; width:32px; height:32px; border-radius:50%; background:var(--primary-light); color:var(--primary); font-family:'Fredoka One',sans-serif; display:flex; align-items:center; justify-content:center; font-size:.9rem; transition:all .2s; }
+.mcq-btn.correct { background:var(--success-light); border-color:var(--success); color:#0d9488; }
+.mcq-btn.correct .opt-letter { background:var(--success); color:white; }
+.mcq-btn.wrong { background:var(--danger-light); border-color:var(--danger); color:var(--danger); animation:shake .4s ease; }
+.mcq-btn.wrong .opt-letter { background:var(--danger); color:white; }
+.mcq-btn.disabled { opacity:.4; cursor:default; pointer-events:none; }
+
+/* ══ DRAG & DROP ══ */
+.dnd-instruction {
+  font-size:.88rem; font-weight:700; color:var(--primary);
+  background:var(--primary-light); border-radius:10px;
+  padding:.7rem 1rem; margin-bottom:1.2rem;
+}
+.dnd-table { width:100%; border-collapse:separate; border-spacing:0 .6rem; margin-bottom:1rem; }
+.dnd-sit-cell {
+  font-size:.85rem; font-weight:700; color:var(--text);
+  padding:.7rem .8rem; background:#f8f9ff; border-radius:10px 0 0 10px;
+  border:1.5px solid var(--border); border-right:none;
+  width:52%; line-height:1.4;
+}
+.dnd-drop-cell { width:48%; padding-left:.4rem; }
+.drop-zone {
+  min-height:50px; border:2px dashed var(--border);
+  border-radius:0 10px 10px 0; background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.82rem; font-weight:700; color:var(--muted);
+  transition:all .2s; padding:.3rem .6rem; cursor:pointer;
+  text-align:center; line-height:1.3;
+}
+.drop-zone.drag-over { border-color:var(--primary); background:var(--primary-light); color:var(--primary); transform:scale(1.02); }
+.drop-zone.filled { background:white; border-style:solid; border-color:var(--primary); color:var(--text); justify-content:space-between; }
+.drop-zone.correct { border-color:var(--success); background:var(--success-light); color:#0d9488; border-style:solid; }
+.drop-zone.wrong   { border-color:var(--danger);  background:var(--danger-light);  color:var(--danger); border-style:solid; animation:shake .4s ease; }
+.drop-clear { font-size:.75rem; background:none; border:none; color:var(--muted); cursor:pointer; padding:.1rem .3rem; flex-shrink:0; }
+.dnd-chips { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.2rem; }
+.dnd-chip {
+  font-size:.85rem; font-weight:700; padding:.5rem .9rem;
+  border-radius:100px; background:var(--white); border:2px solid var(--primary);
+  color:var(--primary); cursor:grab; transition:all .2s;
+  user-select:none; -webkit-user-select:none; line-height:1.3;
+}
+.dnd-chip:active { transform:scale(.93); }
+.dnd-chip.dragging { opacity:.3; transform:scale(.88); }
+.dnd-chip.used { background:var(--border); border-color:var(--border); color:var(--muted); pointer-events:none; }
+.dnd-chip.selected { box-shadow:0 0 0 3px var(--primary); background:var(--primary-light); }
+
+/* ══ SENTENCE REORDER ══ */
+.affirmation-banner {
+  background:linear-gradient(135deg,var(--purple),#4361ee);
+  border-radius:var(--radius); padding:1.6rem;
+  text-align:center; color:white; margin-bottom:1.2rem;
+  box-shadow:0 8px 32px rgba(124,58,237,.25);
+}
+.aff-label { font-size:.7rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; opacity:.7; margin-bottom:.5rem; }
+.aff-phrase { font-family:'Fredoka One',sans-serif; font-size:1.7rem; line-height:1.3; margin-bottom:.3rem; }
+.aff-sub { font-size:.82rem; opacity:.8; }
+.reorder-instruction { font-size:.88rem; font-weight:700; color:var(--purple); background:var(--purple-light); border-radius:10px; padding:.7rem 1rem; margin-bottom:1rem; }
+.sentence-slots {
+  display:flex; flex-wrap:wrap; gap:.5rem; align-items:center;
+  min-height:58px; background:var(--bg); border:2px dashed var(--border);
+  border-radius:var(--radius-sm); padding:.8rem 1rem; margin-bottom:1.2rem; transition:border-color .2s;
+}
+.sentence-slots.correct-all { border-color:var(--success); background:var(--success-light); }
+.sentence-slots.wrong-all   { border-color:var(--danger);  background:var(--danger-light); animation:shake .4s ease; }
+.sentence-slots-placeholder { font-size:.85rem; color:var(--muted); font-weight:600; }
+.placed-word {
+  font-size:1rem; font-weight:800; padding:.4rem .9rem;
+  border-radius:100px; background:var(--purple); color:white;
+  cursor:pointer; transition:all .2s; user-select:none;
+  animation:popIn .2s ease;
+}
+.placed-word:active { transform:scale(.9); opacity:.7; }
+@keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+.word-bank { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1.4rem; }
+.bank-word {
+  font-size:1rem; font-weight:700; padding:.5rem 1.1rem;
+  border-radius:100px; background:var(--white); border:2px solid var(--purple);
+  color:var(--purple); cursor:pointer; transition:all .2s; user-select:none; touch-action:manipulation;
+}
+.bank-word:active { transform:scale(.93); }
+.bank-word.used { background:var(--border); border-color:var(--border); color:var(--muted); pointer-events:none; }
+
+/* ── FEEDBACK ── */
+.attempts-badge { display:inline-flex; align-items:center; gap:.3rem; font-size:.8rem; font-weight:800; color:var(--muted); background:var(--bg); padding:.25rem .7rem; border-radius:100px; margin-top:.8rem; margin-bottom:.3rem; }
+.hint-chain { margin-top:.4rem; }
+.feedback { border-radius:var(--radius-sm); padding:1rem 1.2rem; margin-top:.7rem; font-size:.92rem; font-weight:700; line-height:1.6; display:none; animation:popIn .3s ease; }
+.feedback.success { background:var(--success-light); color:#0d9488; display:block; border-left:4px solid var(--success); }
+.feedback.error   { background:var(--danger-light);  color:var(--danger);  display:block; border-left:4px solid var(--danger); }
+.feedback.hint    { background:var(--warning-light); color:#b45309; display:block; border-left:4px solid var(--warning); }
+
+/* ── BALISE REVEAL ── */
+.balise-reveal {
+  background:linear-gradient(135deg,var(--primary),var(--purple));
+  border-radius:var(--radius); padding:2.5rem 2rem;
+  text-align:center; color:white; margin-top:1.2rem;
+  display:none; animation:revealPop .55s cubic-bezier(.175,.885,.32,1.275) both;
+}
+@keyframes revealPop { from{opacity:0;transform:scale(.7) rotate(-3deg)} to{opacity:1;transform:scale(1) rotate(0)} }
+.balise-reveal.visible { display:block; }
+.reveal-label { font-size:.75rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; opacity:.75; margin-bottom:.4rem; }
+.reveal-num { font-family:'Fredoka One',sans-serif; font-size:5.5rem; line-height:1; margin-bottom:.3rem; text-shadow:0 4px 20px rgba(0,0,0,.3); }
+.reveal-sub { font-size:.9rem; opacity:.85; margin-bottom:1.5rem; line-height:1.6; }
+.confetti-row { font-size:1.8rem; margin-bottom:1rem; letter-spacing:.3rem; }
+
+/* ── BUTTONS ── */
+.btn { font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800; padding:.9rem 2rem; border-radius:100px; border:none; cursor:pointer; transition:all .2s; touch-action:manipulation; display:inline-flex; align-items:center; gap:.5rem; }
+.btn:active { transform:scale(.96); }
+.btn-primary { background:var(--primary); color:white; box-shadow:0 4px 16px rgba(67,97,238,.35); }
+.btn-purple  { background:var(--purple);  color:white; box-shadow:0 4px 16px rgba(124,58,237,.35); }
+.btn-white   { background:white; color:var(--primary); box-shadow:0 4px 16px rgba(0,0,0,.1); }
+.btn-block   { width:100%; justify-content:center; }
+.validate-area { margin-top:1rem; display:flex; flex-direction:column; gap:.6rem; }
+.reset-blank-btn { font-size:.8rem; font-weight:700; color:var(--muted); background:none; border:1px solid var(--border); border-radius:100px; padding:.3rem .9rem; cursor:pointer; align-self:flex-start; }
+
+/* ── END ── */
+#screen-end { align-items:center; justify-content:center; padding:2rem; text-align:center; }
+.end-emoji { font-size:5rem; animation:bounce 2s ease-in-out infinite; margin-bottom:1rem; }
+.end-title { font-family:'Fredoka One',sans-serif; font-size:2.5rem; color:var(--primary); margin-bottom:.5rem; }
+.end-sub { font-size:1rem; color:var(--muted); font-weight:600; margin-bottom:1.5rem; }
+.end-affirmation { background:linear-gradient(135deg,var(--purple),var(--primary)); border-radius:var(--radius); padding:1.5rem 2rem; color:white; margin-bottom:2rem; max-width:380px; }
+.ea-label { font-size:.7rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; opacity:.7; margin-bottom:.5rem; }
+.ea-phrase { font-family:'Fredoka One',sans-serif; font-size:1.6rem; line-height:1.3; }
+.balises-summary { display:flex; justify-content:center; gap:.8rem; flex-wrap:wrap; margin-bottom:2rem; }
+.sum-chip { background:var(--primary); color:white; font-family:'Fredoka One',sans-serif; font-size:1.4rem; width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(67,97,238,.35); animation:popIn .5s cubic-bezier(.175,.885,.32,1.275) both; }
+
+::-webkit-scrollbar { display:none; }
+
+/* ── RESET BUTTON IN HEADER ── */
+.header-reset-btn {
+  font-family: 'Nunito', -apple-system, sans-serif;
+  font-size: .75rem; font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--muted); background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 100px; padding: .35rem .9rem;
+  cursor: pointer; transition: all .2s;
+  touch-action: manipulation; white-space: nowrap;
+}
+.header-reset-btn:hover,
+.header-reset-btn:active { color: var(--danger); border-color: var(--danger); background: var(--danger-light); }
+
+/* ── CONFIRM MODAL ── */
+.reset-modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 9000;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 2rem;
+}
+.reset-modal-overlay.open { display: flex; animation: fadeModal .2s ease; }
+@keyframes fadeModal { from{opacity:0} to{opacity:1} }
+.reset-modal {
+  background: var(--white); border-radius: 24px;
+  padding: 2rem 2rem 1.6rem; max-width: 340px; width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  animation: slideModal .25s cubic-bezier(.175,.885,.32,1.275);
+  text-align: center;
+}
+@keyframes slideModal { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+.reset-modal-icon { font-size: 2.8rem; margin-bottom: .6rem; }
+.reset-modal-title {
+  font-family: 'Fredoka One', -apple-system, sans-serif;
+  font-size: 1.4rem; color: var(--text); margin-bottom: .5rem;
+}
+.reset-modal-sub { font-size: .9rem; color: var(--muted); font-weight: 600; line-height: 1.5; margin-bottom: 1.4rem; }
+.reset-modal-actions { display: flex; gap: .7rem; }
+.reset-modal-cancel {
+  flex: 1; font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 800;
+  padding: .8rem; border-radius: 100px; border: 2px solid var(--border);
+  background: var(--white); color: var(--muted); cursor: pointer; transition: all .2s;
+}
+.reset-modal-cancel:active { transform: scale(.97); }
+.reset-modal-confirm {
+  flex: 1; font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 800;
+  padding: .8rem; border-radius: 100px; border: none;
+  background: var(--danger); color: white; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(230,57,70,.35); transition: all .2s;
+}
+.reset-modal-confirm:active { transform: scale(.97); }
+
+
+/* ── Badge hors ligne ── */
+.offline-badge {
+  position: fixed; bottom: 1rem; right: 1rem;
+  font-size: .65rem; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; padding: .3rem .7rem;
+  background: rgba(0,0,0,.08); color: var(--muted);
+  border-radius: 100px; pointer-events: none; z-index: 999;
+}
+
+</style>
+</head>
+<body>
+<div class="offline-badge">📴 Hors ligne</div>
+
+<!-- ══════ INTRO ══════ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-emoji">🏃</div>
+  <div class="intro-title">Santé Mentale</div>
+  <div class="intro-sub">Parcours Hérault Sport</div>
+  <div class="intro-card">
+    <h3>📋 Comment ça marche ?</h3>
+    <ul class="intro-steps">
+      <li><div class="step-num">1</div><span>Réponds au quiz ou complète l'exercice</span></li>
+      <li><div class="step-num">2</div><span>Bonne réponse → la <strong>balise suivante</strong> se révèle !</span></li>
+      <li><div class="step-num">3</div><span>Erreur → un <strong>indice progressif</strong> t'aide 💡</span></li>
+      <li><div class="step-num">4</div><span>Cours pointer la balise, puis reviens 🎯</span></li>
+    </ul>
+  </div>
+  <button class="btn btn-primary" onclick="startGame()">C'est parti ! 🚀</button>
+</div>
+
+<!-- ══════ GAME ══════ -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="header-top">
+      <span class="header-logo">🌿 Santé Mentale</span>
+      <button class="header-reset-btn" onclick="openResetModal()">↺ Recommencer</button>
+      <span class="header-count" id="header-count">Étape 1 / 6</span>
+    </div>
+    <div class="progress-dots" id="progress-dots"></div>
+  </div>
+  <div class="game-body" id="game-body"></div>
+</div>
+
+<!-- ══════ END ══════ -->
+<div id="screen-end" class="screen">
+  <div class="end-emoji">🏆</div>
+  <div class="end-title">Bravo !</div>
+  <div class="end-sub">Parcours complet !<br>Toutes les balises ont été pointées.</div>
+  <div class="end-affirmation">
+    <div class="ea-label">✨ À retenir pour toujours</div>
+    <div class="ea-phrase">"Parler c'est déjà se protéger"</div>
+  </div>
+  <div class="balises-summary" id="balises-summary"></div>
+  <button class="btn btn-primary" onclick="restartGame()">Recommencer 🔄</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA — 6 étapes
+// ═══════════════════════════════════════════════════════
+const steps = [
+
+  // 1 · GAP FILL
+  {
+    balise: 53,
+    theme: "C'est quoi la santé mentale ?",
+    type: "gap",
+    intro: "Complète la définition :",
+    template: "La santé mentale, c'est un état de {1} dans lequel une personne peut se {2}, surmonter les tensions de la vie et contribuer à sa {3}.",
+    blanks: { "1":"bien-être", "2":"réaliser", "3":"communauté" },
+    wordPool: ["bien-être","maladie","réaliser","cacher","communauté","solitude"],
+    hints: [
+      "💡 Réfléchis au contraire de « mal-être »…",
+      "💡 La santé mentale permet de s'épanouir et d'atteindre son potentiel.",
+      "💡 On vit en société, on appartient à une ________ de personnes."
+    ]
+  },
+
+  // 2 · QCM
+  {
+    balise: 57,
+    theme: "Es-tu une bonne personne ?",
+    type: "mcq",
+    intro: "Une bonne personne, c'est avant tout quelqu'un qui…",
+    options: [
+      "Ne fait jamais d'erreurs",
+      "Reconnaît ses erreurs et essaie de s'améliorer",
+      "Est toujours d'accord avec les autres",
+      "Garde ses émotions pour lui/elle seul(e)"
+    ],
+    correct: 1,
+    hints: [
+      "💡 Personne n'est parfait, même les meilleures personnes font des erreurs.",
+      "💡 Ce qui compte, c'est ce qu'on fait APRÈS avoir fait une erreur.",
+      "💡 Reconnaître ses torts et s'améliorer, c'est une vraie force !"
+    ]
+  },
+
+  // 3 · GAP FILL
+  {
+    balise: 43,
+    theme: "Reconnaître sa santé mentale",
+    type: "gap",
+    intro: "Complète ces signes d'une bonne santé mentale :",
+    template: "Je me sens bien quand je {1} mes émotions, que j'ai des {2} qui me font du bien, et que je trouve du {3} dans ce que je fais.",
+    blanks: { "1":"gère", "2":"relations", "3":"sens" },
+    wordPool: ["gère","cache","relations","conflits","sens","vide"],
+    hints: [
+      "💡 Bien gérer ses émotions, c'est savoir les exprimer sans les subir.",
+      "💡 Notre entourage joue un rôle essentiel : famille, amis… ce sont des _______.",
+      "💡 Trouver du _______ signifie que nos actions ont de l'importance pour nous."
+    ]
+  },
+
+  // 4 · DRAG & DROP (balise 45)
+  {
+    balise: 45,
+    theme: "Comment s'en sortir ?",
+    type: "dnd",
+    intro: "Associe chaque situation à la bonne action :",
+    pairs: [
+      { id:"a", situation:"Je me sens anxieux(se) et stressé(e)",   action:"Faire de l'exercice physique"        },
+      { id:"b", situation:"Je n'arrive pas à dormir la nuit",        action:"Limiter les écrans le soir"          },
+      { id:"c", situation:"Je me sens seul(e) et incompris(e)",      action:"Parler à quelqu'un de confiance"     },
+      { id:"d", situation:"Je suis submergé(e) par mes émotions",    action:"Pratiquer la respiration consciente" }
+    ],
+    hints: [
+      "💡 Le sport libère des endorphines — parfait contre le stress !",
+      "💡 La lumière des écrans perturbe le sommeil, essaie de les éteindre 1h avant.",
+      "💡 Exprimer ce qu'on ressent à quelqu'un de confiance, c'est le premier pas.",
+      "💡 Souffler lentement calme le système nerveux en quelques secondes."
+    ]
+  },
+
+  // 5 · SENTENCE REORDER — affirmation (révèle balise 45 déjà faite, pas de nouvelle balise)
+  {
+    balise: null,
+    theme: "Affirmation à retenir",
+    type: "reorder",
+    intro: "Remets les mots dans le bon ordre pour retrouver l'affirmation :",
+    sentence: ["Parler","c'est","déjà","se","protéger"],
+    hints: [
+      "💡 Cette phrase commence par une action : P_______",
+      "💡 « Parler c'est… » — que fait-on quand on parle à quelqu'un ?",
+      "💡 Se _______ : c'est le mot final. Que fait le fait de parler ?"
+    ]
+  },
+
+  // 6 · GAP FILL — texte à trou de l'affirmation, révèle balise 60
+  {
+    balise: 60,
+    theme: "Respires, concentres-toi !",
+    type: "gap",
+    intro: "Complète l'affirmation avec les bons mots :",
+    template: "Parler, c'est {1} se {2}. Quand tu exprimes ce que tu {3}, tu prends soin de ta {4} mentale.",
+    blanks: { "1":"déjà","2":"protéger","3":"ressens","4":"santé" },
+    wordPool: ["déjà","jamais","protéger","isoler","ressens","oublies","santé","faiblesse"],
+    hints: [
+      "💡 Le mot manquant dit que parler suffit, même sans tout expliquer… « d__ » !",
+      "💡 Parler, c'est se _______ — quel est le contraire de se mettre en danger ?",
+      "💡 Exprimer ce qu'on _______ (verbe du 1er groupe, présent) — ce qu'on éprouve.",
+      "💡 Prendre soin de sa _______ mentale — le thème de tout ce parcours !"
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let currentStep   = 0;
+let attempts      = 0;
+let hintsShown    = 0;
+let stepDone      = false;
+let gapAnswers    = {};
+let dndAnswers    = {};
+let dndDragId     = null;
+let dndSelected   = null;
+let placedWords   = [];
+let dragChipId    = null;
+
+// ═══════════════════════════════════════════════════════
+//  SCREENS
+// ═══════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+function startGame()   { currentStep = 0; showScreen('game'); renderStep(); }
+function restartGame() { showScreen('intro'); }
+
+// ═══════════════════════════════════════════════════════
+//  DOTS
+// ═══════════════════════════════════════════════════════
+function renderDots() {
+  const c = document.getElementById('progress-dots');
+  c.innerHTML = '';
+  steps.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < currentStep ? ' done' : i === currentStep ? ' active' : '');
+    c.appendChild(d);
+  });
+  document.getElementById('header-count').textContent = `Étape ${currentStep+1} / ${steps.length}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER STEP
+// ═══════════════════════════════════════════════════════
+function renderStep() {
+  attempts = 0; hintsShown = 0; stepDone = false;
+  gapAnswers = {}; dndAnswers = {}; dndDragId = null; dndSelected = null;
+  placedWords = []; dragChipId = null;
+  renderDots();
+
+  const step = steps[currentStep];
+  const body = document.getElementById('game-body');
+  body.scrollTop = 0;
+
+  let html = `<div class="step-card">
+    <div class="step-tag">${step.theme}</div>
+    <div class="step-question">${step.intro}</div>`;
+
+  if      (step.type === 'gap')     html += buildGap(step);
+  else if (step.type === 'mcq')     html += buildMCQ(step);
+  else if (step.type === 'dnd')     html += buildDND(step);
+  else if (step.type === 'reorder') html += buildReorder(step);
+
+  html += `<div class="attempts-badge" id="attempts-badge">🎯 Essai 1</div>
+           <div class="hint-chain" id="hint-chain"></div>
+           <div class="feedback"   id="feedback"></div>`;
+
+  if (step.type === 'gap') {
+    html += `<div class="validate-area">
+      <button class="btn btn-primary btn-block" id="validate-btn" onclick="validateGap()">Valider ✔</button>
+      <button class="reset-blank-btn" onclick="resetBlanks()">↺ Tout remettre</button>
+    </div>`;
+  }
+  if (step.type === 'dnd') {
+    html += `<div class="validate-area">
+      <button class="btn btn-primary btn-block" id="validate-btn" onclick="validateDND()">Valider ✔</button>
+      <button class="reset-blank-btn" onclick="resetDND()">↺ Tout remettre</button>
+    </div>`;
+  }
+  if (step.type === 'reorder') {
+    html += `<div class="validate-area">
+      <button class="btn btn-purple btn-block" id="validate-btn" onclick="validateReorder()">Valider ✔</button>
+      <button class="reset-blank-btn" onclick="resetReorder()">↺ Tout remettre</button>
+    </div>`;
+  }
+
+  html += `</div>`;  // end step-card
+
+  // Balise reveal block
+  const isLast = (currentStep === steps.length - 1);
+  const revLabel = step.balise ? 'Cours pointer la balise !' : '✨ Affirmation retenue !';
+  const revNum   = step.balise ? `<div class="reveal-num">${step.balise}</div>` : '';
+  const revSub   = step.balise
+    ? `C'est ta prochaine balise !<br>Reviens ensuite pour la suite 👇`
+    : `<span style="font-family:'Fredoka One',sans-serif;font-size:1.3rem">"Parler c'est déjà se protéger"</span><br><br>Garde cette phrase avec toi 💚`;
+  const revBtn   = isLast
+    ? `<button class="btn btn-white" onclick="showEnd()">Voir mon bilan 🏆</button>`
+    : `<button class="btn btn-white" onclick="nextStep()">Suite du parcours →</button>`;
+
+  html += `<div class="balise-reveal" id="balise-reveal">
+    <div class="confetti-row">🎉 🏆 🎉</div>
+    <div class="reveal-label">${revLabel}</div>
+    ${revNum}
+    <div class="reveal-sub">${revSub}</div>
+    ${revBtn}
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  GAP FILL
+// ═══════════════════════════════════════════════════════
+function buildGap(step) {
+  let text = step.template.replace(/\{(\d+)\}/g, (_,id) =>
+    `<span class="gap-blank" id="blank-${id}" data-id="${id}"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="dropOnBlank(event,'${id}')"
+      onclick="clearBlank('${id}')">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`
+  );
+  let html = `<div class="gap-text">${text}</div><div class="word-pool" id="word-pool">`;
+  step.wordPool.forEach((w,i) => {
+    html += `<div class="word-chip" id="chip-${i}" data-word="${w}"
+      draggable="true"
+      ondragstart="gapDragStart(event,'chip-${i}')"
+      ondragend="gapDragEnd('chip-${i}')"
+      onclick="gapTap('${w}','chip-${i}')">${w}</div>`;
+  });
+  return html + `</div>`;
+}
+
+function gapDragStart(e, chipId) {
+  dragChipId = chipId;
+  e.dataTransfer.setData('text/plain', chipId);
+  setTimeout(() => { const c=document.getElementById(chipId); if(c) c.classList.add('dragging'); },0);
+}
+function gapDragEnd(chipId) {
+  const c=document.getElementById(chipId); if(c) c.classList.remove('dragging');
+}
+function dropOnBlank(e, blankId) {
+  e.preventDefault();
+  const blank=document.getElementById('blank-'+blankId);
+  blank.classList.remove('drag-over');
+  if (!dragChipId) return;
+  const chip=document.getElementById(dragChipId);
+  if (!chip || chip.classList.contains('used')) return;
+  if (blank.dataset.filled) clearBlank(blankId);
+  blank.textContent = chip.dataset.word;
+  blank.dataset.filled='true'; blank.classList.add('filled');
+  gapAnswers[blankId]=chip.dataset.word;
+  chip.classList.add('used');
+  dragChipId=null;
+}
+function gapTap(word, chipId) {
+  if (stepDone) return;
+  const chip=document.getElementById(chipId);
+  if (!chip||chip.classList.contains('used')) return;
+  const blankIds=Object.keys(steps[currentStep].blanks);
+  for (let id of blankIds) {
+    const blank=document.getElementById('blank-'+id);
+    if (blank&&!blank.dataset.filled) {
+      blank.textContent=word; blank.dataset.filled='true'; blank.classList.add('filled');
+      gapAnswers[id]=word; chip.classList.add('used'); return;
+    }
+  }
+}
+function clearBlank(id) {
+  if (stepDone) return;
+  const blank=document.getElementById('blank-'+id);
+  if (!blank||!blank.dataset.filled) return;
+  const word=gapAnswers[id];
+  document.querySelectorAll('.word-chip').forEach(c => {
+    if (c.dataset.word===word&&c.classList.contains('used')) c.classList.remove('used');
+  });
+  blank.innerHTML='&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+  delete blank.dataset.filled; blank.classList.remove('filled','correct','wrong');
+  delete gapAnswers[id];
+}
+function resetBlanks() {
+  if (stepDone) return;
+  Object.keys(steps[currentStep].blanks).forEach(id => clearBlank(id));
+}
+function validateGap() {
+  if (stepDone) return;
+  const step=steps[currentStep];
+  const ids=Object.keys(step.blanks);
+  for (let id of ids) { if (!gapAnswers[id]) { showFeedback('error','⚠️ Complète tous les trous !'); return; } }
+  let ok=true;
+  ids.forEach(id => {
+    const blank=document.getElementById('blank-'+id);
+    if (gapAnswers[id]===step.blanks[id]) blank.classList.add('correct');
+    else { blank.classList.add('wrong'); ok=false; }
+  });
+  if (ok) onSuccess();
+  else {
+    onWrong();
+    setTimeout(() => {
+      ids.forEach(id => {
+        const b=document.getElementById('blank-'+id);
+        if (b.classList.contains('wrong')) { clearBlank(id); b.classList.remove('wrong'); }
+      });
+    }, 900);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  MCQ
+// ═══════════════════════════════════════════════════════
+function buildMCQ(step) {
+  const letters=['A','B','C','D'];
+  return `<div class="mcq-options">${step.options.map((opt,i)=>
+    `<button class="mcq-btn" id="mcq-${i}" onclick="selectMCQ(${i})">
+      <div class="opt-letter">${letters[i]}</div><span>${opt}</span></button>`
+  ).join('')}</div>`;
+}
+function selectMCQ(chosen) {
+  if (stepDone) return;
+  document.querySelectorAll('.mcq-btn').forEach(b=>b.classList.add('disabled'));
+  if (chosen===steps[currentStep].correct) {
+    document.getElementById('mcq-'+chosen).classList.add('correct');
+    document.getElementById('mcq-'+chosen).classList.remove('disabled');
+    onSuccess();
+  } else {
+    document.getElementById('mcq-'+chosen).classList.add('wrong');
+    onWrong();
+    setTimeout(() => {
+      document.getElementById('mcq-'+chosen).classList.remove('wrong','disabled');
+      document.querySelectorAll('.mcq-btn').forEach(b=>b.classList.remove('disabled'));
+    },1000);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  DRAG & DROP — balise 45
+//  Touch-first: tap chip → highlight → tap zone → place
+//  Also supports HTML5 drag for iPad with mouse/pencil
+// ═══════════════════════════════════════════════════════
+function buildDND(step) {
+  // Shuffle actions
+  const shuffled = [...step.pairs].sort(()=>Math.random()-.5);
+
+  let html = `<div class="dnd-instruction">👆 Appuie sur une action, puis sur la bonne situation — ou glisse directement</div>`;
+
+  // Table: situation | drop zone
+  html += `<table class="dnd-table">`;
+  step.pairs.forEach(p => {
+    html += `<tr>
+      <td class="dnd-sit-cell">${p.situation}</td>
+      <td class="dnd-drop-cell">
+        <div class="drop-zone" id="zone-${p.id}"
+          ondragover="event.preventDefault();this.classList.add('drag-over')"
+          ondragleave="this.classList.remove('drag-over')"
+          ondrop="dndDrop(event,'${p.id}')"
+          onclick="dndTapZone('${p.id}')">
+          <span style="font-size:.8rem;color:var(--muted)">Dépose ici…</span>
+        </div>
+      </td>
+    </tr>`;
+  });
+  html += `</table>`;
+
+  // Action chips
+  html += `<div class="dnd-chips" id="dnd-chips">`;
+  shuffled.forEach(p => {
+    html += `<div class="dnd-chip" id="dchip-${p.id}" data-pair="${p.id}" data-action="${p.action}"
+      draggable="true"
+      ondragstart="dndDragStart(event,'${p.id}')"
+      ondragend="dndDragEnd('${p.id}')"
+      onclick="dndTapChip('${p.id}')">${p.action}</div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function dndDragStart(e, pairId) {
+  dndDragId = pairId;
+  e.dataTransfer.setData('text/plain', pairId);
+  setTimeout(()=>{ const c=document.getElementById('dchip-'+pairId); if(c) c.classList.add('dragging'); },0);
+}
+function dndDragEnd(pairId) {
+  const c=document.getElementById('dchip-'+pairId); if(c) c.classList.remove('dragging');
+}
+function dndDrop(e, zoneId) {
+  e.preventDefault();
+  const zone=document.getElementById('zone-'+zoneId); zone.classList.remove('drag-over');
+  if (!dndDragId) return;
+  dndPlace(dndDragId, zoneId); dndDragId=null;
+}
+function dndTapChip(pairId) {
+  if (stepDone) return;
+  const chip=document.getElementById('dchip-'+pairId);
+  if (!chip||chip.classList.contains('used')) return;
+  if (dndSelected===pairId) {
+    // deselect
+    chip.classList.remove('selected'); dndSelected=null; return;
+  }
+  if (dndSelected) {
+    const prev=document.getElementById('dchip-'+dndSelected);
+    if(prev) prev.classList.remove('selected');
+  }
+  dndSelected=pairId; chip.classList.add('selected');
+}
+function dndTapZone(zoneId) {
+  if (stepDone) return;
+  if (!dndSelected) return;
+  dndPlace(dndSelected, zoneId);
+  const chip=document.getElementById('dchip-'+dndSelected);
+  if(chip) chip.classList.remove('selected');
+  dndSelected=null;
+}
+function dndPlace(pairId, zoneId) {
+  const chip=document.getElementById('dchip-'+pairId);
+  if (!chip||chip.classList.contains('used')) return;
+  // If zone occupied → return old chip
+  if (dndAnswers[zoneId]) {
+    const oldChip=document.getElementById('dchip-'+dndAnswers[zoneId]);
+    if(oldChip) oldChip.classList.remove('used','selected');
+    delete dndAnswers[zoneId];
+  }
+  dndAnswers[zoneId]=pairId;
+  chip.classList.add('used'); chip.classList.remove('selected');
+  const zone=document.getElementById('zone-'+zoneId);
+  zone.classList.add('filled');
+  zone.innerHTML=`<span style="font-weight:800;font-size:.82rem;line-height:1.3">${chip.dataset.action}</span>
+    <button class="drop-clear" onclick="dndClear('${zoneId}')">✕</button>`;
+  // re-attach click for clearing
+}
+function dndClear(zoneId) {
+  if (stepDone) return;
+  const pairId=dndAnswers[zoneId]; if(!pairId) return;
+  const chip=document.getElementById('dchip-'+pairId);
+  if(chip) chip.classList.remove('used');
+  delete dndAnswers[zoneId];
+  const zone=document.getElementById('zone-'+zoneId);
+  zone.classList.remove('filled','correct','wrong');
+  zone.innerHTML=`<span style="font-size:.8rem;color:var(--muted)">Dépose ici…</span>`;
+}
+function resetDND() {
+  if (stepDone) return;
+  steps[currentStep].pairs.forEach(p => { if(dndAnswers[p.id]) dndClear(p.id); });
+}
+function validateDND() {
+  if (stepDone) return;
+  const pairs=steps[currentStep].pairs;
+  for (let p of pairs) { if(!dndAnswers[p.id]) { showFeedback('error','⚠️ Place une action dans chaque zone !'); return; } }
+  let ok=true;
+  pairs.forEach(p => {
+    const zone=document.getElementById('zone-'+p.id);
+    if (dndAnswers[p.id]===p.id) zone.classList.add('correct');
+    else { zone.classList.add('wrong'); ok=false; }
+  });
+  if (ok) onSuccess();
+  else {
+    onWrong();
+    setTimeout(()=>{
+      pairs.forEach(p=>{
+        const zone=document.getElementById('zone-'+p.id);
+        if(zone.classList.contains('wrong')){ dndClear(p.id); zone.classList.remove('wrong'); }
+      });
+    },900);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  SENTENCE REORDER
+// ═══════════════════════════════════════════════════════
+function buildReorder(step) {
+  const shuffled=[...step.sentence].sort(()=>Math.random()-.5);
+  let html = `<div class="affirmation-banner">
+    <div class="aff-label">✨ L'affirmation à retenir</div>
+    <div class="aff-phrase">"Parler c'est déjà se protéger"</div>
+    <div class="aff-sub">Remets les mots dans le bon ordre</div>
+  </div>
+  <div class="reorder-instruction">🔀 Appuie sur les mots pour les placer — appuie sur un mot placé pour l'enlever</div>
+  <div class="sentence-slots" id="sentence-slots">
+    <span class="sentence-slots-placeholder">Les mots apparaîtront ici…</span>
+  </div>
+  <div class="word-bank" id="word-bank">`;
+  shuffled.forEach((w,i)=>{
+    html+=`<div class="bank-word" id="bw-${i}" data-word="${w}" data-idx="${i}" onclick="tapBank(${i})">${w}</div>`;
+  });
+  return html+`</div>`;
+}
+function tapBank(idx) {
+  if (stepDone) return;
+  const bw=document.getElementById('bw-'+idx);
+  if (!bw||bw.classList.contains('used')) return;
+  bw.classList.add('used');
+  placedWords.push({ word:bw.dataset.word, bankIdx:idx });
+  renderPlaced();
+}
+function renderPlaced() {
+  const slots=document.getElementById('sentence-slots'); if(!slots) return;
+  if (placedWords.length===0) {
+    slots.innerHTML='<span class="sentence-slots-placeholder">Les mots apparaîtront ici…</span>'; return;
+  }
+  slots.innerHTML=placedWords.map((pw,i)=>
+    `<div class="placed-word" onclick="removePlaced(${i})">${pw.word}</div>`
+  ).join('');
+}
+function removePlaced(i) {
+  if (stepDone) return;
+  const rem=placedWords.splice(i,1)[0];
+  const bw=document.getElementById('bw-'+rem.bankIdx);
+  if(bw) bw.classList.remove('used');
+  renderPlaced();
+}
+function resetReorder() {
+  if (stepDone) return;
+  placedWords=[];
+  document.querySelectorAll('.bank-word').forEach(bw=>bw.classList.remove('used'));
+  renderPlaced();
+}
+function validateReorder() {
+  if (stepDone) return;
+  const step=steps[currentStep];
+  if (placedWords.length!==step.sentence.length) {
+    showFeedback('error',`⚠️ Place les ${step.sentence.length} mots avant de valider !`); return;
+  }
+  const slots=document.getElementById('sentence-slots');
+  const ok=JSON.stringify(placedWords.map(pw=>pw.word))===JSON.stringify(step.sentence);
+  if (ok) { slots.classList.add('correct-all'); onSuccess(); }
+  else {
+    slots.classList.add('wrong-all'); onWrong();
+    setTimeout(()=>{ slots.classList.remove('wrong-all'); resetReorder(); },900);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  SUCCESS / WRONG / FEEDBACK
+// ═══════════════════════════════════════════════════════
+function onSuccess() {
+  stepDone=true;
+  const vBtn=document.getElementById('validate-btn'); if(vBtn) vBtn.disabled=true;
+  showFeedback('success','✅ Bravo ! Tu as trouvé la bonne réponse !');
+  setTimeout(()=>{
+    const rev=document.getElementById('balise-reveal');
+    rev.classList.add('visible');
+    rev.scrollIntoView({ behavior:'smooth', block:'center' });
+  },600);
+}
+function onWrong() {
+  attempts++;
+  const badge=document.getElementById('attempts-badge');
+  if(badge) badge.textContent=`🎯 Essai ${attempts+1}`;
+  const hc=document.getElementById('hint-chain');
+  if (hintsShown<steps[currentStep].hints.length) {
+    const d=document.createElement('div');
+    d.className='feedback hint'; d.style.marginTop='.4rem';
+    d.innerHTML=steps[currentStep].hints[hintsShown];
+    hc.appendChild(d); hintsShown++;
+  }
+  const msgs=['❌ Pas tout à fait… Lis l\'indice et réessaie !','❌ Encore raté ! Nouvel indice 👆',`❌ Courage, essai ${attempts+1} !`];
+  showFeedback('error', msgs[Math.min(attempts-1,2)]);
+}
+function showFeedback(type, msg) {
+  const fb=document.getElementById('feedback'); if(!fb) return;
+  fb.className='feedback '+type; fb.innerHTML=msg;
+  setTimeout(()=>fb.scrollIntoView({ behavior:'smooth', block:'nearest' }),100);
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════
+function nextStep() {
+  currentStep++;
+  if (currentStep>=steps.length) { showEnd(); return; }
+  renderStep();
+  document.getElementById('game-body').scrollTop=0;
+}
+function showEnd() {
+  showScreen('end');
+  document.getElementById('balises-summary').innerHTML=
+    steps.filter(s=>s.balise).map((s,i)=>
+      `<div class="sum-chip" style="animation-delay:${i*.1}s">${s.balise}</div>`
+    ).join('');
+}
+
+// ── RESET / RESTART from any step ──────────────────────────────────────────
+function openResetModal()  {
+  document.getElementById('reset-modal-overlay').classList.add('open');
+}
+function closeResetModal() {
+  document.getElementById('reset-modal-overlay').classList.remove('open');
+}
+function handleOverlayClick(e) {
+  // Close if clicking the dark overlay (not the modal card itself)
+  if (e.target === document.getElementById('reset-modal-overlay')) closeResetModal();
+}
+function confirmReset() {
+  closeResetModal();
+  currentStep = 0;
+  showScreen('game');
+  renderStep();
+  document.getElementById('game-body').scrollTop = 0;
+}
+
+</script>
+
+<!-- ══════ RESET MODAL ══════ -->
+<div class="reset-modal-overlay" id="reset-modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="reset-modal">
+    <div class="reset-modal-icon">🔄</div>
+    <div class="reset-modal-title">Recommencer ?</div>
+    <div class="reset-modal-sub">Ta progression sera perdue.<br>Tu repartiras de la première étape.</div>
+    <div class="reset-modal-actions">
+      <button class="reset-modal-cancel" onclick="closeResetModal()">Annuler</button>
+      <button class="reset-modal-confirm" onclick="confirmReset()">Recommencer</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
